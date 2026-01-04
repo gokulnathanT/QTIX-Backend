@@ -1,17 +1,15 @@
-package com.Project.AIProject;
+package com.Project.AIProject.Service;
 
 //import com.google.common.net.HttpHeaders;
 import com.Project.AIProject.Model.Prompt;
 import com.Project.AIProject.Model.Summary;
-import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
-import org.springframework.validation.annotation.Validated;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.reactive.function.client.WebClient;
-import reactor.core.publisher.Mono;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,6 +23,9 @@ public class GeminiService {
 
     @Value("${gemini.api.url}")
     private String apiUrl;
+
+    @Autowired
+    public GeminiResponse geminiResponse;
 
     private final WebClient webClient=WebClient.create();
 
@@ -62,7 +63,7 @@ public class GeminiService {
          "Don't use symbols like '-' unless it is a number negative"+
         "- Don’t repeat the full question again\n"+
         "- Don't be dramatic or overly enthusiastic\n"+ "Be genuine and clear when summarizing about the performance"+
-
+        "- Don't make the question bigger instead make it simple and relevant then in the followups add the constrains"+
         "Goal: Make it sound like a real mock interview. Every response should feel like it was spoken — not written.");
 
         Map<String,Object> systemMessage=Map.of(
@@ -78,21 +79,9 @@ public class GeminiService {
 
         conversation.add(userMessage);
         Map<String, Object> requestBody = Map.of("contents", conversation);
-        var response = webClient.post()
-                .uri(apiUrl + "?key=" + apiKey)
-                .contentType(MediaType.APPLICATION_JSON)
-                .bodyValue(requestBody)
-                .retrieve()
-                .bodyToMono(Map.class)
-                .block();
-        try {
-            var candidates = (List<Map<String, Object>>) response.get("candidates");
-            var content = (Map<String, Object>) candidates.get(0).get("content");
-            var parts = (List<Map<String, Object>>) content.get("parts");
-            return (String) parts.get(0).get("text");
-        } catch (Exception e) {
-            return "Failed to parse Gemini response.";
-        }
+        String response=geminiResponse.getResponse((requestBody));
+        return response;
+
     }
 
     public Summary getSummary(Prompt summary) {
@@ -103,13 +92,14 @@ public class GeminiService {
         summary.setBase("Summarize this interview session. Return the result exactly in the following JSON format:\n" +
                 "\n" +
                 "{\n" +
-                "  \"topics\": [List of key topics discussed],\n" +
+                "  \"topics\": [List of key datastructure and algorithmic topics only the discussed ones ..eg : Array ,dynamic programming, Linkedlist,String,Stack,...etc ],\n" +
                 "  \"score\": {\n" +
-                "    \"problemSolving\": (out of 10),\n" +
-                "    \"codeQuality\": (out of 10),\n" +
-                "    \"optimization\": (out of 10)\n" +
+                "    \"problemSolving\": (out of 10 be strict by providing only the capable marks in faang standard),\n" +
+                "    \"codeQuality\": (out of 10 be strict by providing only the capable marks in faang standard),\n" +
+                "    \"optimization\": (out of 10 be strict by providing only the capable marks in faang standard)\n" +
+                "    \"interactiveness\": (out of 10 be strict by providing only the capable marks in faang standard)\n"+
                 "  },\n" +
-                "  \"summary\": \"A Detailed summary paragraph\"\n" +
+                "  \"summary\": \"A brief summary paragraph\"\n" +
                 "}\n");
         Map<String,Object> systemMessage=Map.of(
                 "role","user",
@@ -124,26 +114,8 @@ public class GeminiService {
 
         conversation.add(userMessage);
         Map<String, Object> requestBody = Map.of("contents", conversation);
-        var response = webClient.post()
-                .uri(apiUrl + "?key=" + apiKey)
-                .contentType(MediaType.APPLICATION_JSON)
-                .bodyValue(requestBody)
-                .retrieve()
-                .bodyToMono(Map.class)
-                .block();
-        System.out.println(response);
-        try {
-            var candidates = (List<Map<String, Object>>) response.get("candidates");
-            var content = (Map<String, Object>) candidates.get(0).get("content");
-            var parts = (List<Map<String, Object>>) content.get("parts");
-            var rawData=(String)parts.get(0).get("text");
-            String cleanedJson = rawData.replace("```json", "")
-                    .replace("```", "")
-                    .trim();
-
-
-
-
+        try{
+            String cleanedJson = geminiResponse.getResponse(requestBody);
             ObjectMapper mapper = new ObjectMapper();
             Summary responseSummary = mapper.readValue( cleanedJson, Summary.class);
             return responseSummary;

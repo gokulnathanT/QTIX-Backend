@@ -1,10 +1,10 @@
-package com.Project.AIProject;
+package com.Project.AIProject.Controller;
 
 //import org.springframework.ai.vertexai.gemini.VertexAiGeminiChatModel;
 import com.Project.AIProject.Model.Prompt;
 import com.Project.AIProject.Model.Summary;
+import com.Project.AIProject.Service.GeminiService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
