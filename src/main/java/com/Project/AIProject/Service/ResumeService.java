@@ -34,7 +34,7 @@ public class ResumeService {
     public GeminiResponse geminiResponse;
 
 
-    public void getKeywords(MultipartFile file) throws IOException {
+    public String getKeywords(MultipartFile file) throws IOException {
         try(InputStream inputStream=file.getInputStream()){
             PDDocument document=PDDocument.load(inputStream);
             PDFTextStripper pdfTextStripper = new PDFTextStripper();
@@ -56,11 +56,10 @@ public class ResumeService {
             inputData.add(systemMessage);
             inputData.add(resumeData);
             Map<String,Object> requestBody=Map.of("contents",inputData);
-            System.out.println(requestBody);
             String response= geminiResponse.getResponse(requestBody);
             System.out.println("Response received!"); // Checkpoint 2
             System.out.println(response);
-
+            return response;
         }
 
 

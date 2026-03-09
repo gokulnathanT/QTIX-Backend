@@ -21,8 +21,8 @@ public class ResumeController {
     public ResponseEntity<?> uploadResume(@RequestParam("file")MultipartFile file) throws IOException {
 
         try{
-            resumeService.getKeywords(file);
-            return ResponseEntity.ok("resume uploaded successfully");
+            String keywords= resumeService.getKeywords(file);
+            return ResponseEntity.ok(keywords);
         }
         catch(Exception e){
             return ResponseEntity.badRequest().body("resume upload failed");

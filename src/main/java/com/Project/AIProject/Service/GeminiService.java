@@ -89,18 +89,29 @@ public class GeminiService {
                 "role", "user",
                 "parts", List.of(Map.of("text", summary.getInput()))
         );
-        summary.setBase("Summarize this interview session. Return the result exactly in the following JSON format:\n" +
-                "\n" +
-                "{\n" +
-                "  \"topics\": [List of key datastructure and algorithmic topics only the discussed ones ..eg : Array ,dynamic programming, Linkedlist,String,Stack,...etc ],\n" +
-                "  \"score\": {\n" +
-                "    \"problemSolving\": (out of 10 be strict by providing only the capable marks in faang standard),\n" +
-                "    \"codeQuality\": (out of 10 be strict by providing only the capable marks in faang standard),\n" +
-                "    \"optimization\": (out of 10 be strict by providing only the capable marks in faang standard)\n" +
-                "    \"interactiveness\": (out of 10 be strict by providing only the capable marks in faang standard)\n"+
-                "  },\n" +
-                "  \"summary\": \"A brief summary paragraph\"\n" +
-                "}\n");
+        summary.setBase(
+                "Summarize this interview session. Evaluate the candidate using a rule-based approach. "
+                        + "Each score must be independently assigned out of 10 based on FAANG-level standards. "
+                        + "Use the following evaluation guidance internally while scoring:\n\n"
+                        + "Problem Solving: 35% importance\n"
+                        + "Code Quality: 25% importance\n"
+                        + "Optimization: 25% importance\n"
+                        + "Interactiveness: 15% importance\n\n"
+                        + "Do NOT calculate or return any final or combined score. "
+                        + "Return the result exactly in the following JSON format:\n\n"
+                        + "{\n"
+                        + "  \"topics\": [List only the discussed data structure and algorithm topics "
+                        + "such as Array, Dynamic Programming, Linked List, String, Stack, etc.],\n"
+                        + "  \"score\": {\n"
+                        + "    \"problemSolving\": (score out of 10, strict and capability-based),\n"
+                        + "    \"codeQuality\": (score out of 10, strict and capability-based),\n"
+                        + "    \"optimization\": (score out of 10, strict and capability-based),\n"
+                        + "    \"interactiveness\": (score out of 10, strict and capability-based)\n"
+                        + "  },\n"
+                        + "  \"summary\": \"A brief summary paragraph\"\n"
+                        + "}\n"
+        );
+
         Map<String,Object> systemMessage=Map.of(
                 "role","user",
                 "parts",List.of(Map.of("text",summary.getBase()))
