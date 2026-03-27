@@ -8,6 +8,8 @@ public class Summary {
     public Map<String,Integer> score;
     public String summary;
 
+    private Map<String,Double> nlpScores;
+
     public List<String> getTopics() {
         return topics;
     }
@@ -40,4 +42,7 @@ public class Summary {
 
     public Summary() {
     }
+
+    public Map<String, Double> getNlpScores() { return nlpScores; }
+    public void setNlpScores(Map<String, Double> nlpScores) { this.nlpScores = nlpScores; }
 }
